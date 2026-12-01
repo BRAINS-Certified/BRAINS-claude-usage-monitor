@@ -46,7 +46,7 @@ jobs:
           unzip -q "$tmp/alex.zip" -d .vale/styles
 
       - name: Vale
-        uses: errata-ai/vale-action@85f9f7f2c5f449ac0ae5b66662961bae3f77ca6a # reviewdog
+        uses: errata-ai/vale-action@c2c8bad96bb9b546c70d8d2e5ff2f542efe2bb3e # reviewdog
         with:
           sync: "false"
           version: 3.9.1
