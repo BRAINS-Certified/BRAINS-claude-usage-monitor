@@ -25,9 +25,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
+      - name: Verify and unpack Vale packages
+        # The packages in .vale.ini are downloaded here and checked against the
+        # sha256 recorded on 2026-12-01, so a changed release asset fails CI
+        # instead of being linted with. Vale then uses these files (sync: false).
+        # Raise the versions and hashes together with .vale.ini.
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/vale-packages"
+          mkdir -p "$tmp" .vale/styles
+          curl -sSfL -o "$tmp/write-good.zip" https://github.com/vale-cli/write-good/releases/download/v0.4.1/write-good.zip
+          curl -sSfL -o "$tmp/alex.zip" https://github.com/vale-cli/alex/releases/download/v0.2.3/alex.zip
+          (cd "$tmp" && sha256sum -c --strict - <<'SUMS'
+          2960ef10861ddc7dc76292a4967eb3789bf05ca24f862042f6d15f53332887f0  write-good.zip
+          44014c7f63d4a8bce86788e074edb80333a9b6eba07e5dd27b24823b69eed50b  alex.zip
+          SUMS
+          )
+          rm -rf .vale/styles/write-good .vale/styles/alex
+          unzip -q "$tmp/write-good.zip" -d .vale/styles
+          unzip -q "$tmp/alex.zip" -d .vale/styles
+
       - name: Vale
         uses: errata-ai/vale-action@85f9f7f2c5f449ac0ae5b66662961bae3f77ca6a # reviewdog
         with:
+          sync: "false"
           version: 3.9.1
           files: '["README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md"]'
           fail_on_error: false
