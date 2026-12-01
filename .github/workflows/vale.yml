@@ -34,8 +34,8 @@ jobs:
           set -euo pipefail
           tmp="$RUNNER_TEMP/vale-packages"
           mkdir -p "$tmp" .vale/styles
-          curl -sSfL -o "$tmp/write-good.zip" https://github.com/vale-cli/write-good/releases/download/v0.4.1/write-good.zip
-          curl -sSfL -o "$tmp/alex.zip" https://github.com/vale-cli/alex/releases/download/v0.2.3/alex.zip
+          curl -sSfL --retry 3 --retry-all-errors -o "$tmp/write-good.zip" https://github.com/vale-cli/write-good/releases/download/v0.4.1/write-good.zip
+          curl -sSfL --retry 3 --retry-all-errors -o "$tmp/alex.zip" https://github.com/vale-cli/alex/releases/download/v0.2.3/alex.zip
           (cd "$tmp" && sha256sum -c --strict - <<'SUMS'
           2960ef10861ddc7dc76292a4967eb3789bf05ca24f862042f6d15f53332887f0  write-good.zip
           44014c7f63d4a8bce86788e074edb80333a9b6eba07e5dd27b24823b69eed50b  alex.zip
